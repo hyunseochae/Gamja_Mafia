@@ -464,9 +464,8 @@ export function registerGame(io: Server) {
     if (!next) { room.nightStep = null; return resolveNight(room); }
     room.nightStep = next;
     sys(room, `${prev ? `${STEP_KO[prev]}는 눈을 감으세요. ` : ''}${STEP_DO[next]}`.replace('경찰는', '경찰은'), 'info', next);
-    const t = room.settings.nightTime;
-    // 마피아(상의)와 영매(대화)는 밤 시간 전체, 의사·경찰은 고르기만 하면 되니 절반
-    let secs = next === 'mafia' || next === 'medium' ? t : Math.max(10, Math.round(t / 2));
+    // 모든 직업이 같은 시간(설정의 "밤 차례")을 쓴다. 다 고르고 넘기면 일찍 끝난다.
+    let secs = room.settings.nightTime;
     // 그 직업이 아무도 없으면(사망·이탈) 누군가 고르고 넘긴 것처럼 5~10초 뒤에 끝낸다.
     // 끝까지 기다리게 두면 "넘기는 사람이 없다 = 죽었다"가 들통난다.
     if (!stepActors(room).length) secs = Math.min(secs, 5 + randomInt(6));
