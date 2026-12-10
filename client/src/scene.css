@@ -1,0 +1,54 @@
+/* ── 단계별 배경: 사진 한 장 + 그 위에 얹은 작은 움직임 ── */
+.app > .scene-root { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #120d0a; }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 0s 1.4s; }
+.scene.on { opacity: 1; visibility: visible; transition: opacity 1.4s ease; }
+.scene:not(.on) * { animation-play-state: paused !important; }
+.sc-pan, .sc-pan > img, .sc-pan > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sc-pan > img { object-fit: cover; }
+.sc-pan { animation: sc-pan 70s ease-in-out infinite alternate; }
+@keyframes sc-pan { from { transform: scale(1.02); } to { transform: scale(1.09) translateY(-1.2%); } }
+
+/* 사진 위에 글자와 카드가 올라가므로 가장자리와 위쪽을 살짝 눌러 준다 */
+.scene-shade { position: absolute; inset: 0; transition: background 1.2s; background:
+  linear-gradient(rgba(30,16,8,.35), transparent 24%),
+  radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(30,16,8,.42) 100%); }
+.app.dark .scene-shade { background:
+  linear-gradient(rgba(3,5,14,.55), transparent 28%),
+  radial-gradient(ellipse at 50% 45%, rgba(3,5,14,.12) 30%, rgba(3,5,14,.62) 100%); }
+.app.ph-landing .scene-shade { background: radial-gradient(ellipse at 50% 40%, rgba(4,6,18,.35) 0%, rgba(4,6,18,.78) 100%); }
+
+/* 밤: 별, 달무리, 가로등 */
+.sc-star { animation: sc-twinkle 4s ease-in-out infinite alternate; }
+@keyframes sc-twinkle { from { opacity: .05; } to { opacity: .95; } }
+.sc-shoot { opacity: 0; animation: sc-shoot 14s linear infinite 3s; }
+@keyframes sc-shoot { 0% { transform: translate(0, 0); opacity: 0; } 1.5% { opacity: 1; } 6% { transform: translate(420px, 150px); opacity: 0; } 100% { transform: translate(420px, 150px); opacity: 0; } }
+.sc-halo { animation: sc-breathe 7s ease-in-out infinite alternate; }
+@keyframes sc-breathe { from { opacity: .55; } to { opacity: 1; } }
+.sc-lampglow { animation: sc-lamp 5s ease-in-out infinite alternate; }
+@keyframes sc-lamp { from { opacity: .55; } 60% { opacity: 1; } 64% { opacity: .5; } 68% { opacity: 1; } to { opacity: .8; } }
+
+/* 아침: 동틀 녘 빛이 걷히며 낮이 된다 */
+.sc-dawn { opacity: 0; transition: opacity 6s ease; }
+.sc-day.morning .sc-dawn { opacity: 1; transition: none; }
+.sc-birds { animation: sc-fly 38s linear infinite; }
+@keyframes sc-fly { from { transform: translate(-120px, 300px); } to { transform: translate(1750px, 90px); } }
+.sc-flap { animation: sc-flap .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes sc-flap { to { transform: scaleY(.25); } }
+
+/* 재판장: 샹들리에 불빛과 먼지. 처형되면 붉게 물든다 */
+.sc-mote { animation: sc-mote 10s ease-in-out infinite; opacity: 0; }
+@keyframes sc-mote { 0% { transform: translate(0, 30px); opacity: 0; } 30% { opacity: .7; } 70% { opacity: .5; } 100% { transform: translate(26px, -70px); opacity: 0; } }
+.sc-red { opacity: 0; mix-blend-mode: multiply; }
+.sc-court.exec .sc-red { animation: sc-red 1.2s forwards, sc-redpulse 2.4s ease-in-out 1.2s infinite alternate; }
+@keyframes sc-red { 0% { opacity: 0; } 25% { opacity: .9; } 100% { opacity: .55; } }
+@keyframes sc-redpulse { from { opacity: .55; } to { opacity: .3; } }
+
+/* 최후의 변론: 조명이 숨 쉬듯 일렁인다 */
+.sc-beam { mix-blend-mode: screen; animation: sc-beam 4.5s ease-in-out infinite alternate; }
+@keyframes sc-beam { from { opacity: .45; } 55% { opacity: 1; } 60% { opacity: .7; } to { opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .sc-pan { animation: none !important; }
+  .sc-court.exec .sc-red { opacity: .45; }
+  .sc-star { opacity: .6; }
+}
