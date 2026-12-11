@@ -333,11 +333,12 @@ export function registerGame(io: Server) {
     room.timer = null;
   }
 
-  function startPhase(room: Room, phase: Phase, secs: number) {
+  // secs: 화면에 보이는 남은 시간. endAfter 를 주면 시계는 그대로 두고 실제로는 그보다 일찍 끝낸다.
+  function startPhase(room: Room, phase: Phase, secs: number, endAfter = secs) {
     clearTimer(room);
     room.phase = phase;
     room.phaseEndsAt = Date.now() + secs * 1000;
-    room.timer = setTimeout(() => onPhaseEnd(room), secs * 1000);
+    room.timer = setTimeout(() => onPhaseEnd(room), Math.min(secs, endAfter) * 1000);
     room.players.forEach((p) => syncRooms(room, p));
     broadcast(room);
   }
@@ -465,11 +466,12 @@ export function registerGame(io: Server) {
     room.nightStep = next;
     sys(room, `${prev ? `${STEP_KO[prev]}는 눈을 감으세요. ` : ''}${STEP_DO[next]}`.replace('경찰는', '경찰은'), 'info', next);
     // 모든 직업이 같은 시간(설정의 "밤 차례")을 쓴다. 다 고르고 넘기면 일찍 끝난다.
-    let secs = room.settings.nightTime;
+    const secs = room.settings.nightTime;
     // 그 직업이 아무도 없으면(사망·이탈) 누군가 고르고 넘긴 것처럼 5~10초 뒤에 끝낸다.
     // 끝까지 기다리게 두면 "넘기는 사람이 없다 = 죽었다"가 들통난다.
-    if (!stepActors(room).length) secs = Math.min(secs, 5 + randomInt(6));
-    startPhase(room, 'night', secs);
+    // 시계는 평소와 똑같이 전체 시간으로 보여 준다. 시계가 짧게 뜨면 그것만으로도 죽은 걸 알 수 있기 때문이다.
+    const endAfter = stepActors(room).length ? secs : 5 + randomInt(6);
+    startPhase(room, 'night', secs, endAfter);
   }
 
   function resolveNight(room: Room) {
