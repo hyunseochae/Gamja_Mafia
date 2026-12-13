@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { socket, setToken } from './socket';
-import { ART, AVATAR, Photo, Pot } from './art';
+import { ART, AVATAR, Pot } from './art';
 import { ROLE_KO } from './types';
 import type { Role } from './types';
 
@@ -10,6 +10,7 @@ export default function Landing({ connected, notify }: { connected: boolean; not
   const [nick, setNick] = useState(() => localStorage.getItem('mafia-nick') ?? '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState<Role>('mafia');   // 큰 사진에 걸린 감자
 
   const go = (ev: 'room:create' | 'room:join') => {
     if (!nick.trim()) return notify('닉네임을 입력하세요.');
@@ -26,10 +27,24 @@ export default function Landing({ connected, notify }: { connected: boolean; not
   return (
     <div className="landing">
       <div className="hero">
-        <Photo src={ART.mafia} className="tilt" />
+        {/* 일곱 장을 겹쳐 두고 고른 한 장만 보여 준다. 미리 받아 두는 셈이라 바꿀 때 끊기지 않는다. */}
+        <div className="photo tilt">
+          {CAST.map((r) => (
+            <img
+              key={r} src={ART[r]} alt="" draggable={false}
+              className={r === shown ? 'on' : ''} fetchPriority={r === 'mafia' ? 'high' : 'low'}
+            />
+          ))}
+        </div>
         <div className="cast">
           {CAST.map((r) => (
-            <div key={r} className="cast-chip"><Pot src={AVATAR[r]} /><span>{ROLE_KO[r]}</span></div>
+            // 마우스는 올리기만 해도, 터치 화면은 눌러서 고른다
+            <div
+              key={r} className={`cast-chip${r === shown ? ' on' : ''}`}
+              onMouseEnter={() => setShown(r)} onClick={() => setShown(r)}
+            >
+              <Pot src={AVATAR[r]} /><span>{ROLE_KO[r]}</span>
+            </div>
           ))}
         </div>
       </div>
